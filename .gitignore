@@ -1,0 +1,27 @@
+# 官方仓库克隆（体积大，不纳入本项目仓库）
+TrafficMonitorPlugins/
+TrafficMonitorSrc/
+
+# 构建产物与中间文件
+x64/
+Debug/
+Release/
+.vs/
+*.aps
+*.user
+*.obj
+*.pdb
+*.exp
+*.lib
+*.dll
+*.tlog
+*.idb
+*.ilk
+*.ipdb
+*.iobj
+
+# 本地编译计数状态（由 build_version.ps1 自动生成）
+build_count.txt
+
+# 独立 git 仓库的 .codebuddy 目录
+.codebuddy/
