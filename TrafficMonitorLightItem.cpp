@@ -103,13 +103,12 @@ const wchar_t* CTrafficMonitorLightItem::GetItemLableText() const
 
 const wchar_t* CTrafficMonitorLightItem::GetItemValueText() const
 {
-    const SettingData& settings = CTrafficMonitorLightPlugin::Instance().Settings();
-    return settings.indicator_text.empty() ? L"题" : settings.indicator_text.c_str();
+    return CTrafficMonitorLightPlugin::m_light.load() ? L"浅" : L"深";
 }
 
 const wchar_t* CTrafficMonitorLightItem::GetItemValueSampleText() const
 {
-    return L"题";
+    return L"深";
 }
 
 bool CTrafficMonitorLightItem::IsCustomDraw() const
@@ -121,7 +120,7 @@ int CTrafficMonitorLightItem::GetItemWidthEx(void* hDC) const
 {
     HDC dc = reinterpret_cast<HDC>(hDC);
     const SettingData& settings = CTrafficMonitorLightPlugin::Instance().Settings();
-    const wchar_t* text = settings.indicator_text.empty() ? L"题" : settings.indicator_text.c_str();
+    const wchar_t* text = CTrafficMonitorLightPlugin::m_light.load() ? L"浅" : L"深";
 
     int text_width = 16;
     if (dc != nullptr)
@@ -151,7 +150,7 @@ void CTrafficMonitorLightItem::DrawItem(void* hDC, int x, int y, int w, int h, b
     }
 
     const SettingData& settings = CTrafficMonitorLightPlugin::Instance().Settings();
-    std::wstring text = settings.indicator_text.empty() ? L"题" : settings.indicator_text;
+    const wchar_t* text = CTrafficMonitorLightPlugin::m_light.load() ? L"浅" : L"深";
 
     // 按配置的字体与颜色绘制，模仿官方输入法状态插件
     HFONT font = CreateFontIndirectW(&settings.font);
@@ -163,7 +162,7 @@ void CTrafficMonitorLightItem::DrawItem(void* hDC, int x, int y, int w, int h, b
     RECT rect{ x, y, x + w, y + h };
     int old_mode = SetBkMode(dc, TRANSPARENT);
     COLORREF old_color = SetTextColor(dc, text_color);
-    DrawTextW(dc, text.c_str(), -1, &rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+    DrawTextW(dc, text, -1, &rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
     SetTextColor(dc, old_color);
     SetBkMode(dc, old_mode);
 

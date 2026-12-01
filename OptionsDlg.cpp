@@ -19,7 +19,6 @@ namespace
         SetDlgItemTextW(dlg, IDC_STATIC_DARK_CAPTION2, L"深色模式");
         SetDlgItemTextW(dlg, IDC_STATIC_LIGHT_CAPTION2, L"浅色模式");
         SetDlgItemTextW(dlg, IDC_STATIC_TEXT_COLOR_LABEL, L"文字颜色");
-        SetDlgItemTextW(dlg, IDC_STATIC_INDICATOR_LABEL, L"显示文字：");
         SetDlgItemTextW(dlg, IDC_STATIC_PREVIEW_LABEL, L"预览：");
         SetDlgItemTextW(dlg, IDC_STATIC_FONT_LABEL, L"字体：");
         SetDlgItemTextW(dlg, IDC_BUTTON_RESET, L"恢复默认");
@@ -60,7 +59,6 @@ namespace
         SendDlgItemMessageW(dlg, IDC_SLIDER_LIGHT_BRIGHTNESS, TBM_SETPOS, TRUE, data.light_brightness);
         SetDlgItemInt(dlg, IDC_EDIT_DARK_BRIGHTNESS, data.dark_brightness, FALSE);
         SetDlgItemInt(dlg, IDC_EDIT_LIGHT_BRIGHTNESS, data.light_brightness, FALSE);
-        SetDlgItemTextW(dlg, IDC_EDIT_INDICATOR_TEXT, data.indicator_text.c_str());
 
         wchar_t buf[32];
         ColorHex(data.dark_color, buf, 32);
@@ -81,12 +79,6 @@ namespace
         UINT light = GetDlgItemInt(dlg, IDC_EDIT_LIGHT_BRIGHTNESS, &ok, FALSE);
         if (ok)
             data.light_brightness = (std::max)(0, (std::min)(100, static_cast<int>(light)));
-
-        wchar_t buf[64]{};
-        int len = GetDlgItemTextW(dlg, IDC_EDIT_INDICATOR_TEXT, buf, 64);
-        std::wstring text(buf, len > 0 ? len : 0);
-        if (!text.empty())
-            data.indicator_text = text.substr(0, 1);
     }
 
     void PickColor(HWND dlg, COLORREF& color)
@@ -182,20 +174,6 @@ namespace
                         SendDlgItemMessageW(dlg, id, TBM_SETPOS, TRUE, (std::min)(100u, v));
                 }
                 return TRUE;
-            case IDC_EDIT_INDICATOR_TEXT:
-                if (HIWORD(wParam) == EN_CHANGE)
-                {
-                    wchar_t buf[8]{};
-                    int len = GetDlgItemTextW(dlg, IDC_EDIT_INDICATOR_TEXT, buf, 8);
-                    if (len > 1)
-                    {
-                        buf[1] = L'\0';
-                        SetDlgItemTextW(dlg, IDC_EDIT_INDICATOR_TEXT, buf);
-                        SendDlgItemMessageW(dlg, IDC_EDIT_INDICATOR_TEXT, EM_SETSEL, 1, 1);
-                    }
-                    InvalidateRect(dlg, nullptr, TRUE);
-                }
-                return TRUE;
             case IDC_BUTTON_DARK_COLOR:
                 PickColor(dlg, ctx->working.dark_color);
                 SyncControls(dlg, ctx->working);
@@ -266,16 +244,12 @@ namespace
                 }
                 else
                 {
-                    wchar_t text[64]{};
-                    GetDlgItemTextW(dlg, IDC_EDIT_INDICATOR_TEXT, text, 64);
-                    if (text[0] == L'\0')
-                        wcscpy_s(text, L"题");
                     if (dis->CtlID == IDC_PREVIEW_DARK)
                         DrawPreview(dlg, dis->CtlID, RGB(0x1E, 0x1E, 0x1E),
-                            ctx->working.dark_color, text, ctx->working.font);
+                            ctx->working.dark_color, L"深", ctx->working.font);
                     else if (dis->CtlID == IDC_PREVIEW_LIGHT)
                         DrawPreview(dlg, dis->CtlID, RGB(0xF3, 0xF3, 0xF3),
-                            ctx->working.light_color, text, ctx->working.font);
+                            ctx->working.light_color, L"浅", ctx->working.font);
                 }
             }
             return TRUE;
